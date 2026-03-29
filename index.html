@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>O'zbekiston Tarixi: Ekspert Testi</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap');
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e40af 100%);
+            min-height: 100vh;
+        }
+        .glass {
+            background: rgba(255, 255, 255, 0.98);
+            backdrop-filter: blur(15px);
+            border-radius: 24px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+        }
+        .option-btn {
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .option-btn:hover {
+            transform: scale(1.02);
+            background-color: #eff6ff;
+            border-color: #3b82f6;
+        }
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 8px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #94a3b8;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body class="p-4 md:p-8 flex items-center justify-center">
+
+    <div id="game-container" class="glass w-full max-w-2xl p-6 md:p-12 my-6">
+        <!-- Start Screen -->
+        <div id="start-screen" class="text-center">
+            <div class="mb-6 inline-block p-4 bg-blue-100 rounded-full">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12 text-blue-600" fill="none" viewbox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="俯12l-2-2m0 0l7-7m-7 7l7 7M5 10l7 7m0 0l7-7m-7 7V3" />
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 21a9 9 0 100-18 9 9 0 000 18z" />
+                </svg>
+            </div>
+            <h1 class="text-3xl md:text-4xl font-bold text-slate-900 mb-4">Tarixiy Bilimlar Sinovi</h1>
+            <p class="text-slate-600 mb-8 text-lg">30 ta qiyinlashtirilgan savol. Har bir savolda javoblar joyi tasodifiy generatsiya qilinadi.</p>
+            <button onclick="startQuiz()" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-4 px-10 rounded-2xl text-xl shadow-lg transition-all">
+                Sinfovni Boshlash
+            </button>
+        </div>
+
+        <!-- Quiz Screen -->
+        <div id="quiz-screen" class="hidden">
+            <div class="flex justify-between items-center mb-8">
+                <span id="level-badge" class="px-4 py-1.5 rounded-lg text-sm font-bold tracking-wide uppercase"></span>
+                <span id="progress-text" class="text-slate-500 font-mono font-bold"></span>
+            </div>
+            
+            <div id="question-container" class="mb-10">
+                <h2 id="question-text" class="text-2xl md:text-3xl font-bold text-slate-800 leading-snug"></h2>
+            </div>
+
+            <div id="options-container" class="grid grid-cols-1 gap-5">
+                <!-- Options will be injected here -->
+            </div>
+        </div>
+
+        <!-- Result Screen -->
+        <div id="result-screen" class="hidden">
+            <div class="text-center mb-10">
+                <h2 class="text-4xl font-extrabold text-slate-900 mb-4">Natija</h2>
+                <div class="text-7xl font-black text-blue-600 mb-4" id="final-score">0/30</div>
+                <p id="feedback-text" class="text-xl text-slate-600 italic mb-8"></p>
+                <button onclick="location.reload()" class="bg-slate-900 hover:bg-black text-white font-bold py-3 px-10 rounded-xl transition-all">
+                    Boshidan boshlash
+                </button>
+            </div>
+
+            <div class="border-t border-slate-200 pt-8">
+                <h3 class="text-2xl font-bold text-slate-800 mb-6">Xatolar ustida ishlash:</h3>
+                <div id="review-container" class="space-y-6 max-h-[500px] overflow-y-auto pr-4 custom-scrollbar">
+                    <!-- Review items will be injected here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const rawQuestions = [
+            // EASY (Aslida O'rta darajaga yaqinlashtirildi)
+            { q: "O'zbekistonning birinchi Konstitutsiyaviy qonuni qachon qabul qilingan?", a: "1992-yil 8-dekabr", b: "1991-yil 31-avgust", correct: "1992-yil 8-dekabr", level: "Oson" },
+            { q: "Sohibqiron Amir Temurning onasi kim bo'lgan?", a: "Tekina xotun", b: "Qutlug' Nigor xonim", correct: "Tekina xotun", level: "Oson" },
+            { q: "Abu Rayhon Beruniy qaysi davlatda saroy munajjimi bo'lib xizmat qilgan?", a: "G'aznaviylar", b: "Safforiylar", correct: "G'aznaviylar", level: "Oson" },
+            { q: "O'zbekiston BMTga qachon a'zo bo'lgan?", a: "1992-yil 2-mart", b: "1991-yil 1-sentyabr", correct: "1992-yil 2-mart", level: "Oson" },
+            { q: "Buyuk Ipak yo'li atamasini ilk bor fanga kim kiritgan?", a: "Ferdinand fon Rixtgofen", b: "Marko Polo", correct: "Ferdinand fon Rixtgofen", level: "Oson" },
+            { q: " 'Yulduzlar jadvali' (Ziji Jadidi Ko'ragoniy) necha yulduz koordinatasini o'z ichiga oladi?", a: "1018 ta", b: "990 ta", correct: "1018 ta", level: "Oson" },
+            { q: "Amir Temurning 'Tuzuklar' asari ilk bor qaysi tilda yozilgan deb taxmin qilinadi?", a: "Turkiy", b: "Forsiy", correct: "Turkiy", level: "Oson" },
+            { q: "Farg'ona vodiysida joylashgan qadimgi davlat nomi?", a: "Dovan (Parkana)", b: "Sug'diyona", correct: "Dovan (Parkana)", level: "Oson" },
+            { q: "Zahiriddin Muhammad Boburning otasi kim?", a: "Umarshayx Mirzo", b: "Shohrux Mirzo", correct: "Umarshayx Mirzo", level: "Oson" },
+            { q: "Afrosiyob devoriy suratlari qaysi asrga oid?", a: "VII-VIII asrlar", b: "X-XI asrlar", correct: "VII-VIII asrlar", level: "Oson" },
+
+            // MEDIUM (Professional daraja)
+            { q: "XIX asrning 60-yillarida Rossiya bosqiniga qarshi Toshkent mudofaasiga kim boshchilik qilgan?", a: "Alimqul lashkarboshi", b: "Madalixon", correct: "Alimqul lashkarboshi", level: "O'rta" },
+            { q: " 'Turkiston to'plami' (Turkestanskiy sbornik) kimning buyrug'i bilan tuzilgan?", a: "Kaufman", b: "Chernyayev", correct: "Kaufman", level: "O'rta" },
+            { q: "1917-yil noyabrda tashkil topgan Turkiston Muxtoriyati necha kun yashadi?", a: "72 kun", b: "90 kun", correct: "72 kun", level: "O'rta" },
+            { q: "Qoraxoniylar sulolasining asoschisi kim?", a: "Somonxudot", b: "Satuq Bug'roxon", correct: "Satuq Bug'roxon", level: "O'rta" },
+            { q: "Arab xalifaligiga qarshi 'Oq kiyimlilar' qo'zg'oloni rahbari?", a: "Muqanna", b: "Abu Muslim", correct: "Muqanna", level: "O'rta" },
+            { q: "O'rta Osiyoda birinchi bo'lib qog'oz ishlab chiqarish qayerda yo'lga qo'yilgan?", a: "Samarqand", b: "Buxoro", correct: "Samarqand", level: "O'rta" },
+            { q: "Shayboniyxon va Shoh Ismoil Safaviy o'rtasidagi hal qiluvchi jang qayerda bo'lgan?", a: "Marv", b: "G'ijduvon", correct: "Marv", level: "O'rta" },
+            { q: "Xiva xonligida 'Qo'shbegi' lavozimi nima bilan shug'ullangan?", a: "Soliq va ma'muriy ishlar", b: "Faqat harbiy qo'shinga qo'mondonlik", correct: "Soliq va ma'muriy ishlar", level: "O'rta" },
+            { q: "Qaysi olim birinchi bo'lib Yer radiusini o'lchagan?", a: "Beruniy", b: "Xorazmiy", correct: "Beruniy", level: "O'rta" },
+            { q: "Navoiyning 'Xamsa' asaridagi birinchi doston qaysi?", a: "Hayratul-abror", b: "Farhod va Shirin", correct: "Hayratul-abror", level: "O'rta" },
+
+            // HARD (Akademik/Arxiv darajasi)
+            { q: "1221-yilda Gurganj mudofaasida Najmiddin Kubro necha yoshda edi?", a: "76 yoshda", b: "60 yoshda", correct: "76 yoshda", level: "Qiyin" },
+            { q: "Aleksandr Makedonskiyga qarshi Spitamen qo'zg'oloni qancha davom etgan?", a: "3 yil (mil.avv. 329-327)", b: "5 yil", correct: "3 yil (mil.avv. 329-327)", level: "Qiyin" },
+            { q: "O'zbek xonliklari davrida 'miroxur' lavozimi mas'uliyati nima edi?", a: "Otliq qo'shin va otxonalar", b: "Suv inshootlari nazorati", correct: "Otliq qo'shin va otxonalar", level: "Qiyin" },
+            { q: "1868-yilgi Rossiya-Buxoro shartnomasiga ko'ra Buxoro qancha tovon to'lashi kerak edi?", a: "500 ming rubl", b: "200 ming rubl", correct: "500 ming rubl", level: "Qiyin" },
+            { q: "Qadimgi Baqtriyada 'Oks ibodatxonasi' qaysi daryo bo'yida bo'lgan?", a: "Amudaryo", b: "Zarafshon", correct: "Amudaryo", level: "Qiyin" },
+            { q: "1924-yilda O'rta Osiyoda o'tkazilgan milliy-hududiy chegaralanish natijasida O'zSSR tarkibiga nima kirmagan?", a: "Qirg'iziston", b: "Tojikiston (muxtor respublika sifatida)", correct: "Qirg'iziston", level: "Qiyin" },
+            { q: "Chingizxon 'Movarounnahrni zabt etish' yurishini qaysi shahardan boshlagan?", a: "O'tror", b: "Buxoro", correct: "O'tror", level: "Qiyin" },
+            { q: "Fitratning qaysi asari 'jadidchilik manifesti' hisoblanadi?", a: "Munozara", b: "Qiyomat", correct: "Munozara", level: "Qiyin" },
+            { q: "Qadimgi turkiy bitiktoshlardan biri 'Kultegin' bitigi qaysi tilda yozilgan?", a: "Runiy (O'rxun-Enasoy)", b: "Sog'diy", correct: "Runiy (O'rxun-Enasoy)", level: "Qiyin" },
+            { q: "1365-yildagi 'Loy jangi' kimlar o'rtasida bo'lgan?", a: "Amir Temur/Amir Husayn va Mo'g'uliston", b: "To'xtamish va Amir Temur", correct: "Amir Temur/Amir Husayn va Mo'g'uliston", level: "Qiyin" }
+        ];
+
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let userAnswers = [];
+        let questions = [];
+
+        function startQuiz() {
+            // Logic to shuffle options internally for each question
+            questions = rawQuestions.map(q => {
+                const options = [q.a, q.b];
+                // Randomly swap A and B
+                if (Math.random() > 0.5) options.reverse();
+                return { ...q, options };
+            });
+
+            document.getElementById('start-screen').classList.add('hidden');
+            document.getElementById('quiz-screen').classList.remove('hidden');
+            showQuestion();
+        }
+
+        function showQuestion() {
+            const q = questions[currentQuestionIndex];
+            
+            const badge = document.getElementById('level-badge');
+            badge.innerText = q.level;
+            if(q.level === "Oson") badge.className = "px-4 py-1.5 rounded-lg text-sm font-bold bg-emerald-100 text-emerald-700 uppercase";
+            else if(q.level === "O'rta") badge.className = "px-4 py-1.5 rounded-lg text-sm font-bold bg-amber-100 text-amber-700 uppercase";
+            else badge.className = "px-4 py-1.5 rounded-lg text-sm font-bold bg-rose-100 text-rose-700 uppercase";
+
+            document.getElementById('progress-text').innerText = `${currentQuestionIndex + 1} / ${questions.length}`;
+            document.getElementById('question-text').innerText = q.q;
+
+            const optionsContainer = document.getElementById('options-container');
+            optionsContainer.innerHTML = '';
+
+            q.options.forEach(optText => {
+                const btn = document.createElement('button');
+                btn.className = "option-btn w-full text-left p-5 rounded-2xl border-2 border-slate-200 text-slate-700 font-semibold text-lg shadow-sm bg-white";
+                btn.innerText = optText;
+                btn.onclick = () => handleAnswer(optText);
+                optionsContainer.appendChild(btn);
+            });
+        }
+
+        function handleAnswer(selectedText) {
+            const q = questions[currentQuestionIndex];
+            const isCorrect = selectedText === q.correct;
+            
+            if (isCorrect) score++;
+
+            userAnswers.push({
+                question: q.q,
+                selected: selectedText,
+                correct: q.correct,
+                isCorrect: isCorrect
+            });
+
+            currentQuestionIndex++;
+
+            if (currentQuestionIndex < questions.length) {
+                showQuestion();
+            } else {
+                showResults();
+            }
+        }
+
+        function showResults() {
+            document.getElementById('quiz-screen').classList.add('hidden');
+            document.getElementById('result-screen').classList.remove('hidden');
+            document.getElementById('final-score').innerText = `${score}/${questions.length}`;
+            
+            let feedback = "";
+            const percent = (score / questions.length) * 100;
+            if(percent === 100) feedback = "Siz mukammal bilimga egasiz! Haqiqiy akademik daraja.";
+            else if(percent >= 80) feedback = "Ajoyib natija! Tariximizni juda yaxshi bilasiz.";
+            else if(percent >= 60) feedback = "Yaxshi natija, lekin murakkab sanalarni takrorlash kerak.";
+            else feedback = "Test juda qiyin bo'lishiga qaramay, harakat qildingiz. O'qishda davom eting!";
+            
+            document.getElementById('feedback-text').innerText = feedback;
+
+            const reviewContainer = document.getElementById('review-container');
+            reviewContainer.innerHTML = '';
+
+            userAnswers.forEach((item, index) => {
+                const div = document.createElement('div');
+                div.className = `p-6 rounded-2xl border-l-8 ${item.isCorrect ? 'bg-emerald-50 border-emerald-500' : 'bg-rose-50 border-rose-500 shadow-sm'}`;
+                
+                div.innerHTML = `
+                    <p class="font-bold text-slate-800 text-lg mb-2">${index + 1}. ${item.question}</p>
+                    <div class="flex items-center gap-2 mb-1">
+                        <span class="text-sm font-bold uppercase ${item.isCorrect ? 'text-emerald-600' : 'text-rose-600'}">
+                            Siz: ${item.selected}
+                        </span>
+                        ${item.isCorrect ? '✓' : '✗'}
+                    </div>
+                    ${!item.isCorrect ? `<p class="text-sm text-blue-800 font-bold bg-blue-50 px-3 py-1 rounded-lg inline-block">Aslida: ${item.correct}</p>` : ''}
+                `;
+                reviewContainer.appendChild(div);
+            });
+        }
+    </script>
+</body>
+</html>
